@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TURKISH STORE - سیستم حسابداری</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .card-shadow {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+      border: 2px solid #e0e7ff;
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(102, 126, 234, 0.2);
+      border-color: #c7d2fe;
+    }
+    .positive { 
+      color: #059669;
+      font-weight: 600;
+    }
+    .negative { 
+      color: #dc2626;
+      font-weight: 600;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+      transform: translateY(-2px);
+    }
+    .delete-btn {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    tr:hover .delete-btn {
+      opacity: 1;
+    }
+    .confirm-delete {
+      background: #dc2626;
+      color: white;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+    .balance-card {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 8px 32px rgba(251, 191, 36, 0.4);
+    }
+    table tbody tr {
+      transition: all 0.2s ease;
+    }
+    table tbody tr:hover {
+      background: linear-gradient(90deg, #f8f9ff 0%, #ffffff 100%);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-slate-50">
+  <div id="app" class="h-full overflow-auto"><!-- Header -->
+   <header class="bg-gradient-to-l from-indigo-600 via-purple-600 to-pink-500 text-white py-6 px-4 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-3xl shadow-lg border-2 border-white/30">
+        👗
+       </div>
+       <div>
+        <h1 id="shop-title" class="text-xl md:text-3xl font-bold drop-shadow-lg">TURKISH STORE</h1>
+        <p class="text-white/80 text-sm md:text-base font-medium">سیستم مدیریت حسابداری</p>
+       </div>
+      </div>
+      <div class="text-left bg-white/15 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20">
+       <p class="text-white/70 text-xs font-medium">💎 موجودی فعلی</p>
+       <p id="header-balance" class="text-xl md:text-3xl font-bold text-amber-300 drop-shadow-lg">0</p>
+      </div>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-white/95 backdrop-blur-md border-b-2 border-indigo-100 sticky top-24 z-40 overflow-x-auto shadow-md">
+    <div class="max-w-7xl mx-auto px-4">
+     <div class="flex gap-2 py-3 min-w-max"><button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn tab-active px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"> 📊 داشبورد </button> <button onclick="switchTab('purchases')" data-tab="purchases" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 🛒 خرید </button> <button onclick="switchTab('sales')" data-tab="sales" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 💰 فروش </button> <button onclick="switchTab('receipts')" data-tab="receipts" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 🧾 رسید </button> <button onclick="switchTab('debts')" data-tab="debts" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 📋 قرضداری </button> <button onclick="switchTab('expenses')" data-tab="expenses" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 💸 مصارف </button> <button onclick="switchTab('inventory')" data-tab="inventory" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all"> 📦 موجودی </button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-4 py-6"><!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-content fade-in">
+     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🛒</span> <span class="text-slate-600 text-sm font-semibold">مجموعه خرید</span>
+       </div>
+       <p id="stat-purchases" class="text-2xl font-bold text-slate-800">0</p>
+      </div>
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">💰</span> <span class="text-slate-600 text-sm font-semibold">مجموعه فروش</span>
+       </div>
+       <p id="stat-sales" class="text-2xl font-bold text-slate-800">0</p>
+      </div>
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🧾</span> <span class="text-slate-600 text-sm font-semibold">مجموعه رسید</span>
+       </div>
+       <p id="stat-receipts" class="text-2xl font-bold text-slate-800">0</p>
+      </div>
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">📋</span> <span class="text-slate-600 text-sm font-semibold">مجموعه قرضداری</span>
+       </div>
+       <p id="stat-debts" class="text-2xl font-bold negative">0</p>
+      </div>
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">💸</span> <span class="text-slate-600 text-sm font-semibold">مجموعه مصارف</span>
+       </div>
+       <p id="stat-expenses" class="text-2xl font-bold text-slate-800">0</p>
+      </div>
+      <div class="stat-card rounded-2xl p-5 card-shadow">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl">📈</span> <span class="text-slate-600 text-sm font-semibold">مجموعه مفاد</span>
+       </div>
+       <p id="stat-profit" class="text-2xl font-bold positive">0</p>
+      </div>
+      <div class="balance-card rounded-2xl p-6 card-shadow col-span-2">
+       <div class="flex items-center gap-3 mb-3"><span class="text-3xl drop-shadow-lg">💎</span> <span class="text-white font-semibold text-base">موجودی خالص از فروشات</span>
+       </div>
+       <p id="stat-balance" class="text-4xl font-bold text-white drop-shadow-lg">0</p>
+      </div>
+     </div><!-- Recent Transactions -->
+     <div class="bg-white rounded-2xl card-shadow p-6 border-2 border-indigo-50">
+      <h3 class="text-xl font-bold text-slate-800 mb-5 flex items-center gap-3"><span class="text-2xl">📜</span> آخرین معاملات</h3>
+      <div id="recent-transactions" class="space-y-3">
+       <p class="text-slate-500 text-center py-8">هنوز معامله‌ای ثبت نشده است</p>
+      </div>
+     </div>
+    </div><!-- Purchases Tab -->
+    <div id="tab-purchases" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>🛒</span> ثبت خرید جدید</h3>
+      <form id="purchase-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نوع جنس</label> <select id="purchase-product" required class="w-full px-4 py-2 border border-slate-300 rounded-lg bg-white"> <option value="">انتخاب کنید...</option> <option value="جمپر">جمپر</option> <option value="بوت">بوت</option> <option value="دستوال">دستوال</option> <option value="پتلون کوبای">پتلون کوبای</option> <option value="مانتو">مانتو</option> <option value="تونیک">تونیک</option> <option value="شلوار">شلوار</option> <option value="دامن">دامن</option> <option value="بلوز">بلوز</option> <option value="روسری">روسری</option> <option value="کت">کت</option> <option value="پالتو">پالتو</option> <option value="شال و کلاه">شال و کلاه</option> <option value="سایر">سایر</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نرخ خرید</label> <input type="number" id="purchase-price" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">تعداد</label> <input type="number" id="purchase-quantity" value="1" min="1" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">یادداشت</label> <input type="text" id="purchase-note" class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="توضیحات">
+       </div>
+       <div class="md:col-span-2 lg:col-span-4"><button type="submit" id="purchase-submit" class="btn-primary text-white px-6 py-2 rounded-lg font-medium transition-all"> ثبت خرید </button>
+       </div>
+      </form>
+     </div>
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">لیست خریدها</h3>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">تاریخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">نوع جنس</th>
+          <th class="text-right py-3 px-2 text-slate-600">نرخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">یادداشت</th>
+          <th class="text-right py-3 px-2 text-slate-600 w-20"></th>
+         </tr>
+        </thead>
+        <tbody id="purchases-list">
+         <tr>
+          <td colspan="5" class="text-center py-8 text-slate-500">هنوز خریدی ثبت نشده</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Sales Tab -->
+    <div id="tab-sales" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>💰</span> ثبت فروش جدید</h3>
+      <form id="sale-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نام مشتری</label> <input type="text" id="sale-customer" class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="نام مشتری">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نوع جنس</label> <select id="sale-product" required class="w-full px-4 py-2 border border-slate-300 rounded-lg bg-white"> <option value="">انتخاب کنید...</option> <option value="جمپر">جمپر</option> <option value="بوت">بوت</option> <option value="دستوال">دستوال</option> <option value="پتلون کوبای">پتلون کوبای</option> <option value="مانتو">مانتو</option> <option value="تونیک">تونیک</option> <option value="شلوار">شلوار</option> <option value="دامن">دامن</option> <option value="بلوز">بلوز</option> <option value="روسری">روسری</option> <option value="کت">کت</option> <option value="پالتو">پالتو</option> <option value="شال و کلاه">شال و کلاه</option> <option value="سایر">سایر</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">تعداد</label> <input type="number" id="sale-quantity" value="1" min="1" required class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نرخ خرید (قیمت تمام شده)</label> <input type="number" id="sale-purchase-price" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">نرخ فروش (مجموع)</label> <input type="number" id="sale-price" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">مبلغ نقد</label> <input type="number" id="sale-cash" class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0" value="0">
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">مبلغ قرض (محاسبه خودکار)</label>
+        <div class="w-full px-4 py-2 border border-slate-300 rounded-lg bg-slate-50 flex items-center h-11"><span id="calculated-credit" class="font-bold text-slate-700">0 سوم</span>
+        </div>
+       </div>
+       <div class="md:col-span-2 lg:col-span-4"><label class="block text-sm font-medium text-slate-700 mb-1">یادداشت</label> <input type="text" id="sale-note" class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="توضیحات">
+       </div>
+       <div class="md:col-span-2 lg:col-span-6"><button type="submit" id="sale-submit" class="btn-primary text-white px-6 py-2 rounded-lg font-medium transition-all"> ثبت فروش </button>
+       </div>
+      </form>
+     </div>
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">لیست فروشات</h3>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">تاریخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">مشتری</th>
+          <th class="text-right py-3 px-2 text-slate-600">جنس</th>
+          <th class="text-right py-3 px-2 text-slate-600">تعداد</th>
+          <th class="text-right py-3 px-2 text-slate-600">نرخ خرید</th>
+          <th class="text-right py-3 px-2 text-slate-600">نرخ فروش</th>
+          <th class="text-right py-3 px-2 text-slate-600">نقد</th>
+          <th class="text-right py-3 px-2 text-slate-600">قرض</th>
+          <th class="text-right py-3 px-2 text-slate-600">مفاد</th>
+          <th class="text-right py-3 px-2 text-slate-600 w-20"></th>
+         </tr>
+        </thead>
+        <tbody id="sales-list">
+         <tr>
+          <td colspan="10" class="text-center py-8 text-slate-500">هنوز فروشی ثبت نشده</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Receipts Tab -->
+    <div id="tab-receipts" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>🧾</span> لیست رسیدها</h3>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">تاریخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">نام</th>
+          <th class="text-right py-3 px-2 text-slate-600">مبلغ</th>
+          <th class="text-right py-3 px-2 text-slate-600">بابت</th>
+          <th class="text-right py-3 px-2 text-slate-600 w-20"></th>
+         </tr>
+        </thead>
+        <tbody id="receipts-list">
+         <tr>
+          <td colspan="5" class="text-center py-8 text-slate-500">هنوز رسیدی ثبت نشده</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Debts Tab -->
+    <div id="tab-debts" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>💳</span> پرداخت قرض</h3>
+      <form id="debt-payment-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">انتخاب قرضدار</label> <select id="payment-debtor-select" required class="w-full px-4 py-2 border border-slate-300 rounded-lg bg-white"> <option value="">انتخاب کنید...</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">مبلغ باقی‌مانده</label>
+        <div class="w-full px-4 py-2 border border-slate-300 rounded-lg bg-slate-50 flex items-center h-11"><span id="remaining-debt" class="font-bold text-red-600">0</span>
+        </div>
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">مبلغ پرداختی</label> <input type="number" id="payment-amount" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0">
+       </div>
+       <div class="flex items-end"><button type="submit" id="payment-submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-all w-full"> ثبت پرداخت </button>
+       </div>
+      </form>
+     </div>
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <div class="flex items-center justify-between mb-4">
+       <h3 class="text-lg font-bold text-slate-800">لیست قرضداران</h3>
+       <div class="w-64"><input type="text" id="debt-search" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm" placeholder="🔍 جستجوی نام قرضدار...">
+       </div>
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">تاریخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">نام</th>
+          <th class="text-right py-3 px-2 text-slate-600">مبلغ</th>
+          <th class="text-right py-3 px-2 text-slate-600">بابت</th>
+          <th class="text-right py-3 px-2 text-slate-600">وضعیت</th>
+          <th class="text-right py-3 px-2 text-slate-600 w-32"></th>
+         </tr>
+        </thead>
+        <tbody id="debts-list">
+         <tr>
+          <td colspan="6" class="text-center py-8 text-slate-500">هنوز قرضداری ثبت نشده</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Expenses Tab -->
+    <div id="tab-expenses" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>💸</span> ثبت مصرف جدید</h3>
+      <form id="expense-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">عنوان مصرف</label> <input type="text" id="expense-title" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="مثال: کرایه دوکان">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">مبلغ</label> <input type="number" id="expense-amount" required class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="0">
+       </div>
+       <div><label class="block text-sm font-medium text-slate-700 mb-1">یادداشت</label> <input type="text" id="expense-note" class="w-full px-4 py-2 border border-slate-300 rounded-lg" placeholder="توضیحات اضافی">
+       </div>
+       <div class="md:col-span-3"><button type="submit" id="expense-submit" class="btn-primary text-white px-6 py-2 rounded-lg font-medium transition-all"> ثبت مصرف </button>
+       </div>
+      </form>
+     </div>
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">لیست مصارف</h3>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">تاریخ</th>
+          <th class="text-right py-3 px-2 text-slate-600">عنوان</th>
+          <th class="text-right py-3 px-2 text-slate-600">مبلغ</th>
+          <th class="text-right py-3 px-2 text-slate-600">یادداشت</th>
+          <th class="text-right py-3 px-2 text-slate-600 w-20"></th>
+         </tr>
+        </thead>
+        <tbody id="expenses-list">
+         <tr>
+          <td colspan="5" class="text-center py-8 text-slate-500">هنوز مصرفی ثبت نشده</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Inventory Tab -->
+    <div id="tab-inventory" class="tab-content hidden fade-in">
+     <div class="bg-white rounded-xl card-shadow p-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span>📦</span> موجودی جنس در دوکان</h3>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-slate-200">
+          <th class="text-right py-3 px-2 text-slate-600">نوع جنس</th>
+          <th class="text-right py-3 px-2 text-slate-600">تعداد موجودی</th>
+          <th class="text-right py-3 px-2 text-slate-600">وضعیت</th>
+         </tr>
+        </thead>
+        <tbody id="inventory-list">
+         <tr>
+          <td colspan="3" class="text-center py-8 text-slate-500">موجودی خالی است</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div>
+   </main><!-- Limit Warning -->
+   <div id="limit-warning" class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-red-500 text-white px-4 py-3 rounded-xl shadow-lg">
+    <p class="font-medium">⚠️ محدودیت ذخیره‌سازی</p>
+    <p class="text-sm">حداکثر ۹۹۹ رکورد قابل ذخیره است. لطفاً برخی موارد را حذف کنید.</p>
+   </div>
+  </div>
+  <script>
+    // Global state
+    let allData = [];
+    let currentTab = 'dashboard';
+    let deleteConfirmId = null;
+
+    // Default config
+    const defaultConfig = {
+      shop_name: 'TURKISH STORE',
+      currency: 'سوم',
+      background_color: '#f8fafc',
+      surface_color: '#ffffff',
+      text_color: '#1e293b',
+      primary_color: '#1e3a5f',
+      accent_color: '#f59e0b'
+    };
+
+    // Format number with commas
+    function formatNumber(num) {
+      return new Intl.NumberFormat('fa-IR').format(num || 0);
+    }
+
+    // Format date to Gregorian
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    // Get currency from config
+    function getCurrency() {
+      return (window.elementSdk?.config?.currency || defaultConfig.currency);
+    }
+
+    // Switch tabs
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('tab-active');
+        el.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      
+      const tabContent = document.getElementById('tab-' + tab);
+      const tabBtn = document.querySelector(`[data-tab="${tab}"]`);
+      
+      if (tabContent) {
+        tabContent.classList.remove('hidden');
+        tabContent.classList.add('fade-in');
+      }
+      if (tabBtn) {
+        tabBtn.classList.add('tab-active');
+        tabBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+    }
+
+    // Calculate statistics
+    function calculateStats() {
+      const purchases = allData.filter(d => d.type === 'purchase');
+      const sales = allData.filter(d => d.type === 'sale');
+      const receipts = allData.filter(d => d.type === 'receipt');
+      const debts = allData.filter(d => d.type === 'debt');
+      const expenses = allData.filter(d => d.type === 'expense');
+
+      const totalPurchases = purchases.reduce((sum, p) => sum + (p.amount || 0), 0);
+      
+      // Total sales = all sale amounts (including both cash and credit)
+      const totalSales = sales.reduce((sum, s) => sum + (s.sale_price || 0), 0);
+      
+      // Sum of all CASH amounts from sales list (فیلد نقد)
+      const totalCashFromSales = sales.reduce((sum, s) => sum + (s.cash_amount || 0), 0);
+      
+      // Credit amounts from sales (for display only, NOT used in balance calculation)
+      const totalCreditFromSales = sales.reduce((sum, s) => sum + (s.credit_amount || 0), 0);
+      
+      // Receipts ADD to balance
+      const totalReceipts = receipts.reduce((sum, r) => sum + (r.amount || 0), 0);
+      
+      // Total unpaid debts (for display only)
+      const totalDebts = debts.filter(d => !d.is_paid).reduce((sum, d) => sum + (d.amount || 0), 0);
+      
+      // Total expenses SUBTRACT from balance
+      const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+      
+      // Calculate profit from sales
+      const totalProfit = sales.reduce((sum, s) => sum + ((s.sale_price || 0) - (s.purchase_price || 0)), 0);
+      
+      // FORMULA: موجودی فعلی = (جمع فیلد نقد از لیست فروشات) - مصارف
+      // فقط مبالغ نقدی در موجودی محاسبه می‌شود
+      const balance = totalCashFromSales - totalExpenses;
+
+      return {
+        totalPurchases,
+        totalSales,
+        totalReceipts,
+        totalDebts,
+        totalExpenses,
+        totalProfit,
+        balance
+      };
+    }
+
+    // Update dashboard
+    function updateDashboard() {
+      const stats = calculateStats();
+      const currency = getCurrency();
+
+      document.getElementById('stat-purchases').textContent = formatNumber(stats.totalPurchases) + ' ' + currency;
+      document.getElementById('stat-sales').textContent = formatNumber(stats.totalSales) + ' ' + currency;
+      document.getElementById('stat-receipts').textContent = formatNumber(stats.totalReceipts) + ' ' + currency;
+      document.getElementById('stat-debts').textContent = formatNumber(stats.totalDebts) + ' ' + currency;
+      document.getElementById('stat-expenses').textContent = formatNumber(stats.totalExpenses) + ' ' + currency;
+      document.getElementById('stat-profit').textContent = formatNumber(stats.totalProfit) + ' ' + currency;
+      document.getElementById('stat-balance').textContent = formatNumber(stats.balance) + ' ' + currency;
+      document.getElementById('header-balance').textContent = formatNumber(stats.balance) + ' ' + currency;
+
+      // Update profit color
+      const profitEl = document.getElementById('stat-profit');
+      profitEl.className = stats.totalProfit >= 0 ? 'text-2xl font-bold positive' : 'text-2xl font-bold negative';
+
+      // Recent transactions
+      const recent = [...allData].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+      const recentContainer = document.getElementById('recent-transactions');
+
+      if (recent.length === 0) {
+        recentContainer.innerHTML = '<p class="text-slate-500 text-center py-8">هنوز معامله‌ای ثبت نشده است</p>';
+      } else {
+        recentContainer.innerHTML = recent.map(item => {
+          const icons = { purchase: '🛒', sale: '💰', receipt: '🧾', debt: '📋', expense: '💸' };
+          const labels = { purchase: 'خرید', sale: 'فروش', receipt: 'رسید', debt: 'قرض', expense: 'مصرف' };
+          const amount = item.type === 'sale' ? (item.cash_amount || 0) : item.amount;
+          return `
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+              <div class="flex items-center gap-3">
+                <span class="text-xl">${icons[item.type]}</span>
+                <div>
+                  <p class="font-medium text-slate-800">${item.customer_name || item.product_type || labels[item.type]}</p>
+                  <p class="text-xs text-slate-500">${formatDate(item.created_at)}</p>
+                </div>
+              </div>
+              <p class="font-bold ${item.type === 'sale' || item.type === 'receipt' ? 'positive' : 'negative'}">
+                ${item.type === 'sale' || item.type === 'receipt' ? '+' : '-'}${formatNumber(amount)} ${currency}
+              </p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Create delete button with confirmation
+    function createDeleteButton(item) {
+      const id = item.__backendId;
+      if (deleteConfirmId === id) {
+        return `
+          <div class="flex gap-1">
+            <button onclick="confirmDelete('${id}')" class="confirm-delete px-2 py-1 rounded text-xs">تایید</button>
+            <button onclick="cancelDelete()" class="bg-slate-200 px-2 py-1 rounded text-xs">لغو</button>
+          </div>
+        `;
+      }
+      return `<button onclick="requestDelete('${id}')" class="delete-btn text-red-500 hover:text-red-700 text-sm">🗑️ حذف</button>`;
+    }
+
+    // Delete confirmation flow
+    function requestDelete(id) {
+      deleteConfirmId = id;
+      renderLists();
+    }
+
+    function cancelDelete() {
+      deleteConfirmId = null;
+      renderLists();
+    }
+
+    async function confirmDelete(id) {
+      const item = allData.find(d => d.__backendId === id);
+      if (item) {
+        const result = await window.dataSdk.delete(item);
+        if (!result.isOk) {
+          console.error('Delete failed');
+        }
+      }
+      deleteConfirmId = null;
+    }
+
+    // Mark debt as paid
+    async function markAsPaid(id) {
+      const item = allData.find(d => d.__backendId === id);
+      if (item) {
+        const updatedItem = { ...item, is_paid: true };
+        const result = await window.dataSdk.update(updatedItem);
+        if (!result.isOk) {
+          console.error('Update failed');
+        }
+      }
+    }
+
+    // Render all lists
+    function renderLists() {
+      const currency = getCurrency();
+
+      // Purchases
+      const purchases = allData.filter(d => d.type === 'purchase').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const purchasesList = document.getElementById('purchases-list');
+      if (purchases.length === 0) {
+        purchasesList.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500">هنوز خریدی ثبت نشده</td></tr>';
+      } else {
+        purchasesList.innerHTML = purchases.map(p => `
+          <tr class="border-b border-slate-100 hover:bg-slate-50" data-id="${p.__backendId}">
+            <td class="py-3 px-2">${formatDate(p.created_at)}</td>
+            <td class="py-3 px-2 font-medium">${p.product_type}</td>
+            <td class="py-3 px-2">${formatNumber(p.amount)} ${currency}</td>
+            <td class="py-3 px-2 text-slate-500">${p.note || '-'}</td>
+            <td class="py-3 px-2">${createDeleteButton(p)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Sales
+      const sales = allData.filter(d => d.type === 'sale').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const salesList = document.getElementById('sales-list');
+      if (sales.length === 0) {
+        salesList.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-slate-500">هنوز فروشی ثبت نشده</td></tr>';
+      } else {
+        salesList.innerHTML = sales.map(s => {
+          const profit = (s.sale_price || 0) - (s.purchase_price || 0);
+          const cashAmount = s.cash_amount || 0;
+          const creditAmount = s.credit_amount || 0;
+          return `
+            <tr class="border-b border-slate-100 hover:bg-slate-50" data-id="${s.__backendId}">
+              <td class="py-3 px-2">${formatDate(s.created_at)}</td>
+              <td class="py-3 px-2">${s.customer_name || '-'}</td>
+              <td class="py-3 px-2 font-medium">${s.product_type}</td>
+              <td class="py-3 px-2">${s.quantity || 1} عدد</td>
+              <td class="py-3 px-2">${formatNumber(s.purchase_price)} ${currency}</td>
+              <td class="py-3 px-2">${formatNumber(s.sale_price)} ${currency}</td>
+              <td class="py-3 px-2 positive">${formatNumber(cashAmount)} ${currency}</td>
+              <td class="py-3 px-2 ${creditAmount > 0 ? 'negative' : 'text-slate-400'}">${formatNumber(creditAmount)} ${currency}</td>
+              <td class="py-3 px-2 ${profit >= 0 ? 'positive' : 'negative'} font-medium">${formatNumber(profit)} ${currency}</td>
+              <td class="py-3 px-2">${createDeleteButton(s)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Receipts
+      const receipts = allData.filter(d => d.type === 'receipt').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const receiptsList = document.getElementById('receipts-list');
+      if (receipts.length === 0) {
+        receiptsList.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500">هنوز رسیدی ثبت نشده</td></tr>';
+      } else {
+        receiptsList.innerHTML = receipts.map(r => `
+          <tr class="border-b border-slate-100 hover:bg-slate-50" data-id="${r.__backendId}">
+            <td class="py-3 px-2">${formatDate(r.created_at)}</td>
+            <td class="py-3 px-2 font-medium">${r.customer_name}</td>
+            <td class="py-3 px-2 positive">${formatNumber(r.amount)} ${currency}</td>
+            <td class="py-3 px-2 text-slate-500">${r.note || '-'}</td>
+            <td class="py-3 px-2">${createDeleteButton(r)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Debts
+      const debts = allData.filter(d => d.type === 'debt').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const debtsList = document.getElementById('debts-list');
+      if (debts.length === 0) {
+        debtsList.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-500">هنوز قرضداری ثبت نشده</td></tr>';
+      } else {
+        debtsList.innerHTML = debts.map(d => `
+          <tr class="border-b border-slate-100 hover:bg-slate-50 ${d.is_paid ? 'opacity-50' : ''}" data-id="${d.__backendId}">
+            <td class="py-3 px-2">${formatDate(d.created_at)}</td>
+            <td class="py-3 px-2 font-medium">${d.customer_name}</td>
+            <td class="py-3 px-2 negative">${formatNumber(d.amount)} ${currency}</td>
+            <td class="py-3 px-2 text-slate-500">${d.note || '-'}</td>
+            <td class="py-3 px-2">
+              <span class="px-2 py-1 rounded-full text-xs ${d.is_paid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                ${d.is_paid ? 'پرداخت شده' : 'باقی‌مانده'}
+              </span>
+            </td>
+            <td class="py-3 px-2">
+              <div class="flex gap-2">
+                ${!d.is_paid ? `<button onclick="markAsPaid('${d.__backendId}')" class="text-green-500 hover:text-green-700 text-sm">✓ تسویه</button>` : ''}
+                ${createDeleteButton(d)}
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Expenses
+      const expenses = allData.filter(d => d.type === 'expense').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const expensesList = document.getElementById('expenses-list');
+      if (expenses.length === 0) {
+        expensesList.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500">هنوز مصرفی ثبت نشده</td></tr>';
+      } else {
+        expensesList.innerHTML = expenses.map(e => `
+          <tr class="border-b border-slate-100 hover:bg-slate-50" data-id="${e.__backendId}">
+            <td class="py-3 px-2">${formatDate(e.created_at)}</td>
+            <td class="py-3 px-2 font-medium">${e.product_type}</td>
+            <td class="py-3 px-2 negative">${formatNumber(e.amount)} ${currency}</td>
+            <td class="py-3 px-2 text-slate-500">${e.note || '-'}</td>
+            <td class="py-3 px-2">${createDeleteButton(e)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Check record limit
+    function checkLimit() {
+      const warning = document.getElementById('limit-warning');
+      if (allData.length >= 999) {
+        warning.classList.remove('hidden');
+        return false;
+      }
+      warning.classList.add('hidden');
+      return true;
+    }
+
+    // Calculate inventory
+    function calculateInventory() {
+      const inventory = {};
+      
+      // Add purchases to inventory
+      allData.filter(d => d.type === 'purchase').forEach(p => {
+        const productType = p.product_type;
+        const quantity = p.quantity || 1;
+        inventory[productType] = (inventory[productType] || 0) + quantity;
+      });
+      
+      // Subtract sales from inventory
+      allData.filter(d => d.type === 'sale').forEach(s => {
+        const productType = s.product_type;
+        const quantity = s.quantity || 1;
+        inventory[productType] = (inventory[productType] || 0) - quantity;
+      });
+      
+      return inventory;
+    }
+
+    // Render inventory list
+    function renderInventory() {
+      const inventory = calculateInventory();
+      const inventoryList = document.getElementById('inventory-list');
+      
+      const items = Object.entries(inventory).filter(([_, qty]) => qty > 0);
+      
+      if (items.length === 0) {
+        inventoryList.innerHTML = '<tr><td colspan="3" class="text-center py-8 text-slate-500">موجودی خالی است</td></tr>';
+      } else {
+        inventoryList.innerHTML = items.map(([productType, quantity]) => {
+          let statusClass = 'bg-green-100 text-green-700';
+          let statusText = 'موجو��';
+          
+          if (quantity <= 5) {
+            statusClass = 'bg-yellow-100 text-yellow-700';
+            statusText = 'رو به اتمام';
+          }
+          if (quantity <= 2) {
+            statusClass = 'bg-red-100 text-red-700';
+            statusText = 'کم';
+          }
+          
+          return `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+              <td class="py-3 px-2 font-medium">${productType}</td>
+              <td class="py-3 px-2 text-lg font-bold">${quantity} عدد</td>
+              <td class="py-3 px-2">
+                <span class="px-3 py-1 rounded-full text-xs ${statusClass}">${statusText}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // Form handlers
+    async function handlePurchase(e) {
+      e.preventDefault();
+      if (!checkLimit()) return;
+
+      const btn = document.getElementById('purchase-submit');
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت...';
+
+      const price = parseFloat(document.getElementById('purchase-price').value) || 0;
+      const quantity = parseInt(document.getElementById('purchase-quantity').value) || 1;
+
+      const result = await window.dataSdk.create({
+        type: 'purchase',
+        product_type: document.getElementById('purchase-product').value,
+        quantity: quantity,
+        amount: price * quantity,
+        purchase_price: price,
+        note: document.getElementById('purchase-note').value,
+        created_at: new Date().toISOString()
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'ثبت خرید';
+
+      if (result.isOk) {
+        e.target.reset();
+        document.getElementById('purchase-quantity').value = '1';
+      }
+    }
+
+    async function handleSale(e) {
+      e.preventDefault();
+      if (!checkLimit()) return;
+
+      const btn = document.getElementById('sale-submit');
+      const productType = document.getElementById('sale-product').value;
+      const quantity = parseInt(document.getElementById('sale-quantity').value) || 1;
+
+      // Check inventory
+      const inventory = calculateInventory();
+      const available = inventory[productType] || 0;
+
+      if (available < quantity) {
+        // Show inline error message
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mt-4';
+        errorDiv.textContent = `⚠️ موجودی کافی نیست! فقط ${available} عدد ${productType} در انبار موجود است.`;
+        
+        const existingError = e.target.querySelector('.bg-red-100');
+        if (existingError) existingError.remove();
+        
+        e.target.appendChild(errorDiv);
+        setTimeout(() => errorDiv.remove(), 5000);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت...';
+
+      const purchasePrice = parseFloat(document.getElementById('sale-purchase-price').value) || 0;
+      const salePrice = parseFloat(document.getElementById('sale-price').value) || 0;
+      const cashAmount = parseFloat(document.getElementById('sale-cash').value) || 0;
+      const creditAmount = Math.max(0, salePrice - cashAmount);
+
+      const result = await window.dataSdk.create({
+        type: 'sale',
+        customer_name: document.getElementById('sale-customer').value,
+        product_type: productType,
+        quantity: quantity,
+        purchase_price: purchasePrice * quantity,
+        sale_price: salePrice * quantity,
+        cash_amount: cashAmount * quantity,
+        credit_amount: creditAmount * quantity,
+        note: document.getElementById('sale-note').value,
+        created_at: new Date().toISOString()
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'ثبت فروش';
+
+      if (result.isOk) {
+        // If there's credit amount, create a debt record
+        if (creditAmount > 0) {
+          const customerName = document.getElementById('sale-customer').value || 'مشتری';
+          await window.dataSdk.create({
+            type: 'debt',
+            customer_name: customerName,
+            amount: creditAmount * quantity,
+            note: `فروش ${quantity} عدد ${productType}`,
+            is_paid: false,
+            created_at: new Date().toISOString()
+          });
+        }
+        
+        e.target.reset();
+        document.getElementById('sale-quantity').value = '1';
+        document.getElementById('sale-cash').value = '0';
+      }
+    }
+
+    async function handleDebtPayment(e) {
+      e.preventDefault();
+      if (!checkLimit()) return;
+
+      const btn = document.getElementById('payment-submit');
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت...';
+
+      const selectedDebtId = document.getElementById('payment-debtor-select').value;
+      const paymentAmount = parseFloat(document.getElementById('payment-amount').value) || 0;
+      
+      if (!selectedDebtId) {
+        btn.disabled = false;
+        btn.textContent = 'ثبت پرداخت';
+        return;
+      }
+
+      const debt = allData.find(d => d.__backendId === selectedDebtId);
+      
+      if (!debt) {
+        btn.disabled = false;
+        btn.textContent = 'ثبت پرداخت';
+        return;
+      }
+
+      // Create receipt record
+      const receiptResult = await window.dataSdk.create({
+        type: 'receipt',
+        customer_name: debt.customer_name,
+        amount: paymentAmount,
+        note: `پرداخت قرض - ${debt.note || 'بدون توضیح'}`,
+        created_at: new Date().toISOString()
+      });
+
+      if (receiptResult.isOk) {
+        // Find all sales for this customer with credit amounts and update them
+        const customerSales = allData.filter(d => 
+          d.type === 'sale' && 
+          d.customer_name === debt.customer_name && 
+          (d.credit_amount || 0) > 0
+        ).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); // Oldest first
+
+        let remainingPayment = paymentAmount;
+
+        // Apply payment to sales (oldest first) - reduce credit and increase cash
+        for (const sale of customerSales) {
+          if (remainingPayment <= 0) break;
+
+          const saleCredit = sale.credit_amount || 0;
+          const paymentForThisSale = Math.min(remainingPayment, saleCredit);
+
+          // Update sale: reduce credit, increase cash
+          const updatedSale = {
+            ...sale,
+            credit_amount: saleCredit - paymentForThisSale,
+            cash_amount: (sale.cash_amount || 0) + paymentForThisSale
+          };
+
+          await window.dataSdk.update(updatedSale);
+          remainingPayment -= paymentForThisSale;
+        }
+
+        // Update or mark debt as paid
+        if (paymentAmount >= debt.amount) {
+          // Fully paid
+          const updatedDebt = { ...debt, is_paid: true };
+          await window.dataSdk.update(updatedDebt);
+        } else {
+          // Partial payment - reduce amount
+          const updatedDebt = { ...debt, amount: debt.amount - paymentAmount };
+          await window.dataSdk.update(updatedDebt);
+        }
+
+        e.target.reset();
+        document.getElementById('payment-debtor-select').value = '';
+        document.getElementById('remaining-debt').textContent = '0';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'ثبت پرداخت';
+    }
+
+    async function handleExpense(e) {
+      e.preventDefault();
+      if (!checkLimit()) return;
+
+      const btn = document.getElementById('expense-submit');
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت...';
+
+      const result = await window.dataSdk.create({
+        type: 'expense',
+        product_type: document.getElementById('expense-title').value,
+        amount: parseFloat(document.getElementById('expense-amount').value) || 0,
+        note: document.getElementById('expense-note').value,
+        created_at: new Date().toISOString()
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'ثبت مصرف';
+
+      if (result.isOk) {
+        e.target.reset();
+      }
+    }
+
+    // Data handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        checkLimit();
+        updateDashboard();
+        renderLists();
+        renderInventory();
+      }
+    };
+
+    // Config change handler
+    async function onConfigChange(config) {
+      const shopName = config.shop_name || defaultConfig.shop_name;
+      document.getElementById('shop-title').textContent = shopName;
+      
+      // Re-render with new currency
+      updateDashboard();
+      renderLists();
+    }
+
+    // Initialize
+    async function init() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['shop_name', config.shop_name || defaultConfig.shop_name],
+            ['currency', config.currency || defaultConfig.currency]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+
+      // Setup form handlers
+      document.getElementById('purchase-form').addEventListener('submit', handlePurchase);
+      document.getElementById('sale-form').addEventListener('submit', handleSale);
+      document.getElementById('debt-payment-form').addEventListener('submit', handleDebtPayment);
+      document.getElementById('expense-form').addEventListener('submit', handleExpense);
+
+      // Auto-calculate credit amount
+      const salePriceInput = document.getElementById('sale-price');
+      const saleCashInput = document.getElementById('sale-cash');
+      const calculatedCreditEl = document.getElementById('calculated-credit');
+      
+      function updateCreditCalculation() {
+        const totalPrice = parseFloat(salePriceInput.value) || 0;
+        const cashAmount = parseFloat(saleCashInput.value) || 0;
+        const creditAmount = Math.max(0, totalPrice - cashAmount);
+        const currency = getCurrency();
+        calculatedCreditEl.textContent = formatNumber(creditAmount) + ' ' + currency;
+      }
+      
+      salePriceInput.addEventListener('input', updateCreditCalculation);
+      saleCashInput.addEventListener('input', updateCreditCalculation);
+
+      // Update payment debtor list
+      const paymentDebtorSelect = document.getElementById('payment-debtor-select');
+      const remainingDebtEl = document.getElementById('remaining-debt');
+      
+      paymentDebtorSelect.addEventListener('change', (e) => {
+        const selectedId = e.target.value;
+        if (selectedId) {
+          const debt = allData.find(d => d.__backendId === selectedId);
+          if (debt) {
+            const currency = getCurrency();
+            remainingDebtEl.textContent = formatNumber(debt.amount) + ' ' + currency;
+            document.getElementById('payment-amount').max = debt.amount;
+          }
+        } else {
+          remainingDebtEl.textContent = '0';
+        }
+      });
+      
+      document.querySelector('[data-tab="debts"]').addEventListener('click', () => {
+        const unpaidDebts = allData.filter(d => d.type === 'debt' && !d.is_paid);
+        const currency = getCurrency();
+        
+        paymentDebtorSelect.innerHTML = '<option value="">انتخاب کنید...</option>' +
+          unpaidDebts.map(debt => 
+            `<option value="${debt.__backendId}">${debt.customer_name} - ${formatNumber(debt.amount)} ${currency}</option>`
+          ).join('');
+      });
+
+      // Search functionality for debts
+      const debtSearchInput = document.getElementById('debt-search');
+      debtSearchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#debts-list tr');
+        
+        rows.forEach(row => {
+          const customerName = row.cells[1]?.textContent.toLowerCase() || '';
+          if (customerName.includes(searchTerm) || searchTerm === '') {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      });
+
+      // Initial render
+      updateDashboard();
+      renderLists();
+      renderInventory();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bf60e3ef072996f',t:'MTc2ODY1NTAzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
